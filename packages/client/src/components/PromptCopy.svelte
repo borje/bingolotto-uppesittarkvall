@@ -4,9 +4,7 @@
   import { copyText } from '../lib/clipboard';
   import { buildExtractionPrompt } from '../lib/prompt';
 
-  let { owner }: { owner: string } = $props();
-
-  const text = $derived(buildExtractionPrompt(promptFile, JSON.parse(schemaText), owner));
+  const text = buildExtractionPrompt(promptFile, JSON.parse(schemaText));
   let status = $state<'idle' | 'copied' | 'failed'>('idle');
   let showText = $state(false);
 
@@ -27,7 +25,7 @@
 <section class="card">
   <h2>Läs lotter från foto</h2>
   <ol class="small steps">
-    <li>Kopiera prompten{owner.trim() ? ` (ägare: ${owner.trim()})` : ''}.</li>
+    <li>Kopiera prompten.</li>
     <li>Öppna Claude-appen, klistra in prompten och bifoga foton av lottsidorna.</li>
     <li>Kopiera JSON-svaret och klistra in det i rutan nedan.</li>
   </ol>

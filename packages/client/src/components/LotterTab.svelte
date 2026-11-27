@@ -107,7 +107,7 @@
     <p class="muted">Inga lotter än – lägg till dem nedan.</p>
   {/each}
 
-  <PromptCopy {owner} />
+  <PromptCopy />
 
   <section class="card">
     <h2>Lägg till lotter</h2>
