@@ -1,6 +1,8 @@
 <script lang="ts">
   import { GAMES, type ClientMessage, type Lott, type RoomState } from '@bingo/shared';
   import LottEditor from './LottEditor.svelte';
+  import LottView from './LottView.svelte';
+  import { buildLottPages } from '../lib/lottpages';
   import PromptCopy from './PromptCopy.svelte';
   import { readLotterText } from '../lib/importing';
 
@@ -12,6 +14,9 @@
   let readError = $state('');
   /** Lotter being reviewed/edited before they are saved to the room. */
   let draft = $state<Lott[] | null>(null);
+  /** Serial of the lott shown in the full-page view. */
+  let openSerial = $state<string | null>(null);
+  const openLott = $derived(room.lotter.find((l) => l.serial === openSerial));
 
   function read() {
     const result = readLotterText(text, owner);
@@ -47,7 +52,9 @@
   }
 
   function remove(l: Lott) {
-    if (confirm(`Ta bort lott ${l.label ?? l.serial}?`)) send({ type: 'deleteLott', serial: l.serial });
+    if (!confirm(`Ta bort lott ${l.label ?? l.serial}?`)) return;
+    send({ type: 'deleteLott', serial: l.serial });
+    openSerial = null;
   }
 
   function rename(l: Lott) {
@@ -62,7 +69,44 @@
 
 {#if draft}
   <LottEditor lotter={draft} existing={room.lotter.map((l) => l.serial)} onSave={save} onCancel={() => (draft = null)} />
+{:else if openLott}
+  <LottView
+    lott={openLott}
+    game={room.game}
+    onClose={() => (openSerial = null)}
+    onRename={() => rename(openLott)}
+    onEdit={() => (draft = [structuredClone($state.snapshot(openLott))])}
+    onDelete={() => remove(openLott)}
+  />
 {:else}
+  <h2>Lotter i rummet ({room.lotter.length})</h2>
+  {#each room.lotter as l (l.serial)}
+    {@const pages = buildLottPages(l, room.game)}
+    <button class="card lott" onclick={() => (openSerial = l.serial)}>
+      <div class="grow">
+        <div>
+          <strong>{l.label ?? l.serial}</strong>
+          {#if l.multiplier && l.multiplier > 1}<span class="chip small">X{l.multiplier}</span>{/if}
+        </div>
+        <div class="small muted">{l.owner ?? 'ingen ägare'} · {l.serial}</div>
+        <div class="dots" aria-label="Status per spel">
+          {#each pages as p (p.game)}
+            <span
+              class="dot"
+              class:won={p.bingoRows.length > 0}
+              class:current={p.isCurrent}
+              class:missing={!p.bricka}
+              title={`${p.title}: ${p.status}`}>{p.game}</span
+            >
+          {/each}
+        </div>
+      </div>
+      <span class="chevron" aria-hidden="true">›</span>
+    </button>
+  {:else}
+    <p class="muted">Inga lotter än – lägg till dem nedan.</p>
+  {/each}
+
   <PromptCopy {owner} />
 
   <section class="card">
@@ -83,27 +127,50 @@
       <button onclick={newLott}>Skriv in en lott för hand</button>
     </div>
   </section>
-
-  <h2>Lotter i rummet ({room.lotter.length})</h2>
-  {#each room.lotter as l (l.serial)}
-    <article class="card row">
-      <div class="grow">
-        <strong>{l.label ?? l.serial}</strong>
-        {#if l.multiplier && l.multiplier > 1}<span class="chip small">X{l.multiplier}</span>{/if}
-        <div class="small muted">
-          {l.owner ?? 'ingen ägare'} · {l.serial} · spel {l.brickor.map((b) => b.game).sort().join(', ')}
-        </div>
-      </div>
-      <button onclick={() => rename(l)}>Ändra namn</button>
-      <button onclick={() => (draft = [structuredClone($state.snapshot(l))])}>Rätta siffror</button>
-      <button class="danger" onclick={() => remove(l)}>Ta bort</button>
-    </article>
-  {:else}
-    <p class="muted">Inga lotter än.</p>
-  {/each}
 {/if}
 
 <style>
+  .lott {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    min-height: 0;
+  }
+  .dots {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .dot.current {
+    outline: 2px solid var(--accent);
+    color: var(--accent);
+  }
+  .dot.won {
+    background: var(--bingo);
+    color: var(--bingo-text);
+  }
+  .dot.missing {
+    background: transparent;
+    border: 1px dashed var(--border);
+  }
+  .chevron {
+    font-size: 1.8rem;
+    color: var(--muted);
+  }
   textarea {
     margin: 8px 0;
     font-family: ui-monospace, monospace;
