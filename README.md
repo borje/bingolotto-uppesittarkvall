@@ -10,6 +10,14 @@ docker compose up -d --build     # http://localhost:8080
 
 Rummen sparas som JSON-filer i volymen `bingo-data` (`/data`). Miljövariabler: `PORT` (8080), `DATA_DIR` (/data), `RETENTION_DAYS` (30 – rum utan aktivitet raderas efter så många dagar).
 
+## Utveckling i Docker (live reload, ingen lokal Node behövs)
+
+```sh
+docker compose -f docker-compose.dev.yml up    # http://localhost:5173
+```
+
+Källkoden monteras in; klienten hot-reloadar via Vite, servern startar om via `tsx watch`. Efter ändrade beroenden: starta om containern (`npm ci` körs vid start).
+
 ## Utveckling
 
 Kräver Node 22.
