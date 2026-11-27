@@ -110,14 +110,26 @@ export class RoomService {
     });
   }
 
-  /** Add lotter, replacing any with the same serial. All-or-nothing: rejected if any lott has errors. */
-  upsertLotter(code: string, lotter: Lott[]): RoomState {
+  /**
+   * Add lotter, replacing any with the same serial. All-or-nothing: rejected if any lott has errors.
+   * `replaces` is the serial of a lott being edited (exactly one lott given): if the edit changed the
+   * serial, the old lott is removed and the edited one takes its place in the list.
+   */
+  upsertLotter(code: string, lotter: Lott[], replaces?: string): RoomState {
     return this.update(code, (room) => {
+      if (replaces !== undefined && lotter.length !== 1) throw new RoomError('Bara en lott i taget kan redigeras');
       const parsed = parseLotterFile({ schemaVersion: 1, lotter });
       if (!parsed.ok || hasErrors(parsed.issues)) {
         const errors = parsed.issues.filter((i) => i.severity === 'error');
         const more = errors.length > 3 ? ` (+${errors.length - 3} fel till)` : '';
         throw new RoomError(errors.slice(0, 3).map((i) => i.message).join('; ') + more);
+      }
+      const edited = parsed.file.lotter[0];
+      if (replaces !== undefined && edited && edited.serial !== replaces) {
+        const old = room.lotter.findIndex((l) => l.serial === replaces);
+        const clash = room.lotter.some((l) => l.serial === edited.serial);
+        if (old >= 0 && !clash) room.lotter[old] = edited;
+        else if (old >= 0) room.lotter.splice(old, 1);
       }
       for (const lott of parsed.file.lotter) {
         const index = room.lotter.findIndex((l) => l.serial === lott.serial);

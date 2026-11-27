@@ -19,7 +19,8 @@ export type ClientMessage =
   | { type: 'setGame'; game: GameNumber }
   /** Clear called numbers in one game, or in all games when `game` is omitted. */
   | { type: 'resetCalled'; game?: GameNumber }
-  | { type: 'upsertLotter'; lotter: Lott[] }
+  /** `replaces`: serial of the lott being edited, so a changed serial moves it instead of adding a copy. */
+  | { type: 'upsertLotter'; lotter: Lott[]; replaces?: string }
   | { type: 'deleteLott'; serial: string };
 
 /** Messages from server to client. `state` is sent on connect and whenever lotter change; `game` when only game state changes. */

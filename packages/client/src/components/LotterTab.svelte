@@ -14,6 +14,8 @@
   let draft = $state<Lott[] | null>(null);
   /** Heading for the editor; defaults to "Granska …" for imported lotter. */
   let draftTitle = $state<string | undefined>();
+  /** Serial of the saved lott being edited, so a changed serial moves it instead of adding a copy. */
+  let editingSerial = $state<string | undefined>();
   /** Serial of the lott shown in the full-page view. */
   let openSerial = $state<string | null>(null);
   const openLott = $derived(room.lotter.find((l) => l.serial === openSerial));
@@ -26,6 +28,7 @@
     }
     readError = '';
     draftTitle = undefined;
+    editingSerial = undefined;
     draft = result.lotter;
   }
 
@@ -38,6 +41,7 @@
 
   function newLott() {
     draftTitle = 'Ny lott';
+    editingSerial = undefined;
     draft = [
       {
         serial: '',
@@ -48,7 +52,9 @@
   }
 
   function save(lotter: Lott[]) {
-    send({ type: 'upsertLotter', lotter });
+    send({ type: 'upsertLotter', lotter, ...(editingSerial !== undefined ? { replaces: editingSerial } : {}) });
+    // stay on the edited lott, also when its serial changed
+    if (editingSerial !== undefined) openSerial = lotter[0]?.serial ?? null;
     draft = null;
     text = '';
   }
@@ -61,7 +67,7 @@
 </script>
 
 {#if draft}
-  <LottEditor lotter={draft} title={draftTitle} existing={room.lotter.map((l) => l.serial)} onSave={save} onCancel={() => (draft = null)} />
+  <LottEditor lotter={draft} title={draftTitle} existing={room.lotter.map((l) => l.serial).filter((s) => s !== editingSerial)} onSave={save} onCancel={() => (draft = null)} />
 {:else if openLott}
   <LottView
     lott={openLott}
@@ -69,6 +75,7 @@
     onClose={() => (openSerial = null)}
     onEdit={() => {
       draftTitle = 'Redigera lott';
+      editingSerial = openLott.serial;
       draft = [structuredClone($state.snapshot(openLott))];
     }}
     onDelete={() => remove(openLott)}

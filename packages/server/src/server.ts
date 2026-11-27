@@ -72,7 +72,8 @@ function handle(rooms: RoomService, code: string, msg: ClientMessage): ServerMes
       return { type: 'game', game: rooms.resetCalled(code, msg.game).game };
     case 'upsertLotter':
       if (!Array.isArray(msg.lotter)) throw new RoomError('Ogiltigt meddelande');
-      return { type: 'state', room: rooms.upsertLotter(code, msg.lotter) };
+      if (msg.replaces !== undefined && typeof msg.replaces !== 'string') throw new RoomError('Ogiltigt meddelande');
+      return { type: 'state', room: rooms.upsertLotter(code, msg.lotter, msg.replaces) };
     case 'deleteLott':
       return { type: 'state', room: rooms.deleteLott(code, String(msg.serial)) };
     default:

@@ -116,6 +116,44 @@ describe('RoomService lotter', () => {
     expect(() => rooms.upsertLotter(code, [{ serial: 'X' } as never])).toThrow('brickor saknas');
   });
 
+  it('moves an edited lott to its new serial, keeping its place in the list', () => {
+    const rooms = service();
+    const { code } = rooms.create();
+    rooms.upsertLotter(code, [simpleLott('A'), simpleLott('B'), simpleLott('C')]);
+    rooms.upsertLotter(code, [simpleLott('B2', { label: 'edited' })], 'B');
+    expect(rooms.get(code)?.lotter.map((l) => [l.serial, l.label])).toEqual([
+      ['A', undefined],
+      ['B2', 'edited'],
+      ['C', undefined],
+    ]);
+  });
+
+  it('replaces the other lott when an edited lott gets a serial that already exists', () => {
+    const rooms = service();
+    const { code } = rooms.create();
+    rooms.upsertLotter(code, [simpleLott('A'), simpleLott('B')]);
+    rooms.upsertLotter(code, [simpleLott('B', { label: 'edited' })], 'A');
+    expect(rooms.get(code)?.lotter.map((l) => [l.serial, l.label])).toEqual([['B', 'edited']]);
+  });
+
+  it('keeps the original lott when an edit is rejected', () => {
+    const rooms = service();
+    const { code } = rooms.create();
+    rooms.upsertLotter(code, [simpleLott('A')]);
+    const broken = simpleLott('A2');
+    broken.brickor[0]!.rows[0]![0] = null;
+    expect(() => rooms.upsertLotter(code, [broken], 'A')).toThrow('oläslig ruta');
+    expect(rooms.get(code)?.lotter.map((l) => l.serial)).toEqual(['A']);
+  });
+
+  it('only accepts replaces together with exactly one lott', () => {
+    const rooms = service();
+    const { code } = rooms.create();
+    rooms.upsertLotter(code, [simpleLott('A')]);
+    expect(() => rooms.upsertLotter(code, [simpleLott('B'), simpleLott('C')], 'A')).toThrow();
+    expect(rooms.get(code)?.lotter.map((l) => l.serial)).toEqual(['A']);
+  });
+
   it('deletes a lott by serial', () => {
     const rooms = service();
     const { code } = rooms.create();
