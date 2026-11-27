@@ -83,12 +83,25 @@
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
+<p class="small muted disclaimer">Fristående hjälpmedel för att rätta egna lotter – inte kopplat till Folkspel eller BingoLotto.</p>
+
 <style>
   .hero {
     display: flex;
     gap: 12px;
     align-items: center;
     margin: 8px 0 16px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #4a0d70, #873b96);
+    color: #fff;
+  }
+  .hero .muted {
+    color: #f7efffcc;
+  }
+  .disclaimer {
+    text-align: center;
+    margin-top: 24px;
   }
   .hero p {
     margin: 0;

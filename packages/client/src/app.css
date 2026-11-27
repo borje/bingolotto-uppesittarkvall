@@ -1,40 +1,41 @@
 :root {
-  --bg: #fff8f0;
+  /* Colours inspired by the Folkspel palette (plommon, raps, ljuslila-puder, grön, röd, laga) */
+  --bg: #f7efff;
   --surface: #ffffff;
-  --surface-2: #f6ece2;
-  --text: #2a1a14;
-  --muted: #7a6559;
-  --border: #e6d6c8;
-  --accent: #b4123a;
+  --surface-2: #f1e6fa;
+  --text: #1f0a33;
+  --muted: #6b5a7a;
+  --border: #e3d3f0;
+  --accent: #4a0d70;
   --accent-text: #ffffff;
-  --hit: #ffd54a;
-  --hit-text: #2a1a14;
-  --bingo: #1f8a4c;
+  --hit: #f5d410;
+  --hit-text: #1f0a33;
+  --bingo: #10890c;
   --bingo-text: #ffffff;
-  --warn: #c76a00;
-  --error: #c0262d;
-  --error-bg: #fde8e8;
+  --warn: #b85400;
+  --error: #ce0000;
+  --error-bg: #ffe6e6;
   --radius: 12px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1210;
-    --surface: #251a17;
-    --surface-2: #31231f;
-    --text: #f6ece2;
-    --muted: #b9a497;
-    --border: #45342e;
-    --accent: #e0466a;
-    --accent-text: #ffffff;
-    --hit: #e6b800;
-    --hit-text: #1a1210;
-    --bingo: #2fb36a;
+    --bg: #1a0a2b;
+    --surface: #26123d;
+    --surface-2: #33194f;
+    --text: #f7efff;
+    --muted: #bba6cf;
+    --border: #452665;
+    --accent: #bb84d6;
+    --accent-text: #1a0a2b;
+    --hit: #f5d410;
+    --hit-text: #1a0a2b;
+    --bingo: #83d45e;
     --bingo-text: #0d1a12;
-    --warn: #ffa53a;
+    --warn: #ffbe51;
     --error: #ff6b6b;
-    --error-bg: #3a1c1c;
+    --error-bg: #3a1420;
     color-scheme: dark;
   }
 }

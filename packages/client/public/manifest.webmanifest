@@ -3,8 +3,8 @@
   "short_name": "Bingorättaren",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fff8f0",
-  "theme_color": "#b4123a",
+  "background_color": "#f7efff",
+  "theme_color": "#4a0d70",
   "lang": "sv",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
