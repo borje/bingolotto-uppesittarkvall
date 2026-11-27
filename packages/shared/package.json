@@ -1,0 +1,9 @@
+{
+  "name": "@bingo/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures.ts"
+  }
+}

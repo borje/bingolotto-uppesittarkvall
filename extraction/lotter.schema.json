@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bingolotto-uppesittarkvall.local/lotter.schema.json",
+  "title": "Bingolotto Uppesittarkväll lotter",
+  "description": "One or more Uppesittarkväll lotter. Each lott has up to 5 brickor (one per game); each bricka is 15 rows x 5 columns (B I N G O) holding every number 1-75 exactly once. Uniqueness within a bricka cannot be expressed in JSON Schema and is checked by the app's validator.",
+  "type": "object",
+  "required": ["schemaVersion", "lotter"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "lotter": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/lott" }
+    }
+  },
+  "$defs": {
+    "lott": {
+      "type": "object",
+      "required": ["serial", "brickor"],
+      "additionalProperties": false,
+      "properties": {
+        "serial": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Serie-/lottnummer exactly as printed on the lott (identifies the lott)."
+        },
+        "label": { "type": "string", "description": "Optional human-friendly name, e.g. \"Mormors lott 3\"." },
+        "owner": { "type": "string", "description": "Optional owner name; matched against the display name in the app." },
+        "multiplier": { "enum": [1, 2, 3], "description": "X1/X2/X3 lott, if printed. Omit if unknown." },
+        "brickor": {
+          "type": "array",
+          "maxItems": 5,
+          "description": "One entry per page/game found. Missing games are simply left out.",
+          "items": { "$ref": "#/$defs/bricka" }
+        }
+      }
+    },
+    "bricka": {
+      "type": "object",
+      "required": ["game", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "game": { "type": "integer", "minimum": 1, "maximum": 5, "description": "1 = Ettans bingo ... 5 = Femmans bingo." },
+        "rows": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "description": "Rows top to bottom as printed on the page.",
+          "items": { "$ref": "#/$defs/row" }
+        },
+        "uncertain": {
+          "type": "array",
+          "description": "Cells the reader was unsure about (0-based row index, column letter).",
+          "items": {
+            "type": "object",
+            "required": ["row", "col"],
+            "additionalProperties": false,
+            "properties": {
+              "row": { "type": "integer", "minimum": 0, "maximum": 14 },
+              "col": { "enum": ["B", "I", "N", "G", "O"] }
+            }
+          }
+        }
+      }
+    },
+    "row": {
+      "type": "array",
+      "description": "[B, I, N, G, O]. null = unreadable cell.",
+      "prefixItems": [
+        { "type": ["integer", "null"], "minimum": 1, "maximum": 15 },
+        { "type": ["integer", "null"], "minimum": 16, "maximum": 30 },
+        { "type": ["integer", "null"], "minimum": 31, "maximum": 45 },
+        { "type": ["integer", "null"], "minimum": 46, "maximum": 60 },
+        { "type": ["integer", "null"], "minimum": 61, "maximum": 75 }
+      ],
+      "minItems": 5,
+      "maxItems": 5,
+      "items": false
+    }
+  }
+}
