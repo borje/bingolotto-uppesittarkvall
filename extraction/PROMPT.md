@@ -30,7 +30,7 @@ You are reading photos of Swedish **Bingolotto Uppesittarkväll** lotter and con
 3. Self-check each bricka before answering:
    - each column only holds numbers from its range,
    - no number appears twice, and none of 1–75 is missing.
-   If a check fails, look at the photo again. If you still cannot tell, set the cell to `null` and list it under `uncertain`. **Never guess to make the checks pass.** Also list cells you read but are not sure about under `uncertain` (row = 0-based index, col = letter).
+   If a check fails, look at the photo again. If you still cannot tell, set the cell to `null`. **Never guess to make the checks pass.** List cells you *did* read but are not sure about under `uncertain` (row = 0-based index, col = letter); `null` cells need not be listed there.
 4. If two photos show the same page, merge them and prefer the clearer reading. If they disagree on a cell, use `null` + `uncertain`.
 5. If I told you owners/labels for certain lotter, set `owner` / `label`. Otherwise leave them out.
 
