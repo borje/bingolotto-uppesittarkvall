@@ -17,6 +17,8 @@ export type ClientMessage =
   | { type: 'call'; game: GameNumber; number: number }
   | { type: 'uncall'; game: GameNumber; number: number }
   | { type: 'setGame'; game: GameNumber }
+  /** Clear called numbers in one game, or in all games when `game` is omitted. */
+  | { type: 'resetCalled'; game?: GameNumber }
   | { type: 'upsertLotter'; lotter: Lott[] }
   | { type: 'deleteLott'; serial: string };
 

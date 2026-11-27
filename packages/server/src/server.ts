@@ -68,6 +68,8 @@ function handle(rooms: RoomService, code: string, msg: ClientMessage): ServerMes
       return { type: 'game', game: rooms.uncallNumber(code, msg.game, msg.number).game };
     case 'setGame':
       return { type: 'game', game: rooms.setGame(code, msg.game).game };
+    case 'resetCalled':
+      return { type: 'game', game: rooms.resetCalled(code, msg.game).game };
     case 'upsertLotter':
       if (!Array.isArray(msg.lotter)) throw new RoomError('Ogiltigt meddelande');
       return { type: 'state', room: rooms.upsertLotter(code, msg.lotter) };

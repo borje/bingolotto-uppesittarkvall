@@ -32,6 +32,15 @@
     if (confirm(`Ta bort ${columnOf(n)} ${n} från spel ${view.game}?`)) send({ type: 'uncall', game: view.game, number: n });
   }
 
+  let confirmReset = $state(false);
+  const calledInGame = $derived(room.game.called[view.game].length);
+  const calledInAll = $derived(GAMES.reduce((n, g) => n + room.game.called[g].length, 0));
+
+  function reset(game?: GameNumber) {
+    send(game === undefined ? { type: 'resetCalled' } : { type: 'resetCalled', game });
+    confirmReset = false;
+  }
+
   function setGame(g: GameNumber) {
     if (g !== view.game) send({ type: 'setGame', game: g });
   }
@@ -75,8 +84,28 @@
   </form>
   {#if inputError}<p class="error" role="alert">{inputError}</p>{/if}
 
+  <div class="called-head">
+    <span class="small muted grow">Ropade ({view.called.length})</span>
+    {#if calledInAll > 0}
+      <button class="reset" onclick={() => (confirmReset = !confirmReset)} aria-expanded={confirmReset}>
+        Nollställ nummer
+      </button>
+    {/if}
+  </div>
+  {#if confirmReset}
+    <div class="confirm" role="alertdialog" aria-labelledby="reset-title">
+      <strong id="reset-title">Är du säker?</strong>
+      <p class="small">De ropade numren tas bort för alla i rummet. Det går inte att ångra.</p>
+      <div class="row">
+        <button class="danger-solid" disabled={calledInGame === 0} onclick={() => reset(view.game)}>
+          Nollställ spel {view.game}
+        </button>
+        <button class="danger-solid" onclick={() => reset()}>Nollställ alla spel</button>
+        <button onclick={() => (confirmReset = false)}>Avbryt</button>
+      </div>
+    </div>
+  {/if}
   <div class="called">
-    <span class="small muted">Ropade ({view.called.length}):</span>
     {#each view.called as c, i}
       <button class="chip" class:latest={i === 0} onclick={() => uncall(c.number)} title="Ta bort">
         {c.letter} {c.number}
@@ -181,7 +210,7 @@
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
-    margin-top: 10px;
+    margin-top: 6px;
   }
   .called .chip {
     border: none;
@@ -195,6 +224,35 @@
   }
   .filter {
     margin: 16px 0 8px;
+  }
+  .called-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .reset {
+    min-height: 32px;
+    padding: 2px 12px;
+    font-size: 0.85rem;
+    color: var(--error);
+    border-color: var(--error);
+  }
+  .confirm {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 2px solid var(--error);
+    border-radius: 10px;
+    background: var(--error-bg);
+  }
+  .confirm p {
+    margin: 4px 0 8px;
+  }
+  .danger-solid {
+    background: var(--error);
+    border-color: var(--error);
+    color: #fff;
+    font-weight: 600;
   }
   .toggle {
     display: flex;

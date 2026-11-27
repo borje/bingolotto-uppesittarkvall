@@ -112,6 +112,20 @@ describe('WebSocket room', () => {
     expect(await b.next()).toMatchObject({ type: 'game' }); // b got no error first
   });
 
+  it('broadcasts a reset of called numbers to every client in the room', async () => {
+    const code = await createRoom();
+    const a = await connect(code);
+    const b = await connect(code);
+    await a.next();
+    await b.next();
+    a.send({ type: 'call', game: 1, number: 52 });
+    await a.next();
+    await b.next();
+    b.send({ type: 'resetCalled', game: 1 });
+    for (const client of [a, b])
+      expect(await client.next()).toMatchObject({ type: 'game', game: { called: { 1: [] } } });
+  });
+
   it('broadcasts the full state when lotter change', async () => {
     const code = await createRoom();
     const a = await connect(code);

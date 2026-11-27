@@ -150,3 +150,35 @@ describe('RoomService retention', () => {
     expect(rooms.purgeExpired()).toEqual([]);
   });
 });
+
+describe('RoomService reset called numbers', () => {
+  function roomWithCalls() {
+    const rooms = service();
+    const { code } = rooms.create();
+    rooms.callNumber(code, 1, 5);
+    rooms.callNumber(code, 1, 20);
+    rooms.callNumber(code, 2, 70);
+    rooms.setGame(code, 2);
+    rooms.upsertLotter(code, [simpleLott('A')]);
+    return { rooms, code };
+  }
+
+  it('clears one game and leaves the other games, the current game and the lotter alone', () => {
+    const { rooms, code } = roomWithCalls();
+    rooms.resetCalled(code, 1);
+    const room = service().get(code)!;
+    expect(room.game).toEqual({ currentGame: 2, called: { 1: [], 2: [70], 3: [], 4: [], 5: [] } });
+    expect(room.lotter.map((l) => l.serial)).toEqual(['A']);
+  });
+
+  it('clears every game when no game is given', () => {
+    const { rooms, code } = roomWithCalls();
+    rooms.resetCalled(code);
+    expect(service().get(code)!.game).toEqual({ currentGame: 2, called: { 1: [], 2: [], 3: [], 4: [], 5: [] } });
+  });
+
+  it('rejects an invalid game', () => {
+    const { rooms, code } = roomWithCalls();
+    expect(() => rooms.resetCalled(code, 9 as never)).toThrow('1–5');
+  });
+});

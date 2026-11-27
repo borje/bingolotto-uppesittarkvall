@@ -91,6 +91,18 @@ export class RoomService {
     });
   }
 
+  /** Clear the called numbers of one game, or of every game when no game is given. */
+  resetCalled(code: string, game?: GameNumber): RoomState {
+    return this.update(code, (room) => {
+      if (game === undefined) {
+        for (const g of GAMES) room.game.called[g] = [];
+        return;
+      }
+      assertGame(game);
+      room.game.called[game] = [];
+    });
+  }
+
   setGame(code: string, game: GameNumber): RoomState {
     return this.update(code, (room) => {
       assertGame(game);
