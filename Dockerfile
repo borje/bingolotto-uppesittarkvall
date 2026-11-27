@@ -8,6 +8,7 @@ COPY packages/client/package.json packages/client/
 RUN npm ci
 COPY tsconfig.base.json ./
 COPY packages packages
+COPY extraction extraction
 RUN npm run build
 
 # --- runtime: one bundled server file + the built client, no node_modules ---

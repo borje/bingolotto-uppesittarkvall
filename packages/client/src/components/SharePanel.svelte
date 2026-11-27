@@ -1,5 +1,6 @@
 <script lang="ts">
   import QRCode from 'qrcode';
+  import { copyText } from '../lib/clipboard';
 
   let { code, onClose }: { code: string; onClose: () => void } = $props();
 
@@ -12,12 +13,7 @@
   });
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      copied = true;
-    } catch {
-      copied = false;
-    }
+    copied = await copyText(link);
   }
 
   async function share() {

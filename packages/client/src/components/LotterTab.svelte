@@ -1,6 +1,7 @@
 <script lang="ts">
   import { GAMES, type ClientMessage, type Lott, type RoomState } from '@bingo/shared';
   import LottEditor from './LottEditor.svelte';
+  import PromptCopy from './PromptCopy.svelte';
   import { readLotterText } from '../lib/importing';
 
   let { room, me, send }: { room: RoomState; me: string; send: (m: ClientMessage) => void } = $props();
@@ -62,11 +63,12 @@
 {#if draft}
   <LottEditor lotter={draft} existing={room.lotter.map((l) => l.serial)} onSave={save} onCancel={() => (draft = null)} />
 {:else}
+  <PromptCopy {owner} />
+
   <section class="card">
     <h2>Lägg till lotter</h2>
     <p class="small muted">
-      Klistra in JSON från fotoläsningen (se <code>extraction/PROMPT.md</code>) eller välj en fil. Lotter med samma
-      serie-/lottnummer ersätts.
+      Klistra in JSON-svaret från fotoläsningen eller välj en fil. Lotter med samma serie-/lottnummer ersätts.
     </p>
     <label class="small" for="owner">Ägare för lotter utan ägare</label>
     <input id="owner" bind:value={owner} />

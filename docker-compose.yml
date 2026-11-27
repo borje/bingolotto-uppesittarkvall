@@ -3,7 +3,7 @@ services:
     build: .
     image: bingolotto-uppesittarkvall
     ports:
-      - "8080:8080"
+      - "8081:8080"
     environment:
       RETENTION_DAYS: "30" # delete rooms after this many days without activity
     volumes:

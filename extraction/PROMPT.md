@@ -2,6 +2,8 @@
 
 Starting point, not yet tested against real photos. Usage: start a session with a vision-capable LLM (e.g. Claude), paste everything below the line, attach `lotter.schema.json` (or paste it) and the photos. Optionally tell it who owns which lotter.
 
+Easiest on a phone: in the app, open the **Lotter** tab and tap **Kopiera prompt** – it copies everything below the line with the schema already included.
+
 ---
 
 You are reading photos of Swedish **Bingolotto Uppesittarkväll** lotter and converting them to JSON.
@@ -34,7 +36,7 @@ You are reading photos of Swedish **Bingolotto Uppesittarkväll** lotter and con
 
 ## Output
 
-- Output **only** one JSON document matching the attached schema (`schemaVersion: 1`). No prose, no markdown fences.
+- Output **only** one JSON document matching the JSON Schema (included at the end of this prompt, or attached) (`schemaVersion: 1`). No prose, no markdown fences.
 - Missing pages: just leave that game out of `brickor`.
 - After the JSON, nothing else. If something important could not be read at all (e.g. a serial number), put the lott in anyway with `"serial": "UNKNOWN-<n>"` and the app's import review will let me fix it.
 
