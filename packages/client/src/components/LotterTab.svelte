@@ -12,6 +12,8 @@
   let readError = $state('');
   /** Lotter being reviewed/edited before they are saved to the room. */
   let draft = $state<Lott[] | null>(null);
+  /** Heading for the editor; defaults to "Granska …" for imported lotter. */
+  let draftTitle = $state<string | undefined>();
   /** Serial of the lott shown in the full-page view. */
   let openSerial = $state<string | null>(null);
   const openLott = $derived(room.lotter.find((l) => l.serial === openSerial));
@@ -23,6 +25,7 @@
       return;
     }
     readError = '';
+    draftTitle = undefined;
     draft = result.lotter;
   }
 
@@ -34,6 +37,7 @@
   }
 
   function newLott() {
+    draftTitle = 'Ny lott';
     draft = [
       {
         serial: '',
@@ -54,26 +58,19 @@
     send({ type: 'deleteLott', serial: l.serial });
     openSerial = null;
   }
-
-  function rename(l: Lott) {
-    const label = prompt('Namn på lotten', l.label ?? '');
-    if (label === null) return;
-    const owner = prompt('Ägare', l.owner ?? '');
-    if (owner === null) return;
-    const { label: _l, owner: _o, ...rest } = l;
-    send({ type: 'upsertLotter', lotter: [{ ...rest, ...(label.trim() ? { label: label.trim() } : {}), ...(owner.trim() ? { owner: owner.trim() } : {}) }] });
-  }
 </script>
 
 {#if draft}
-  <LottEditor lotter={draft} existing={room.lotter.map((l) => l.serial)} onSave={save} onCancel={() => (draft = null)} />
+  <LottEditor lotter={draft} title={draftTitle} existing={room.lotter.map((l) => l.serial)} onSave={save} onCancel={() => (draft = null)} />
 {:else if openLott}
   <LottView
     lott={openLott}
     game={room.game}
     onClose={() => (openSerial = null)}
-    onRename={() => rename(openLott)}
-    onEdit={() => (draft = [structuredClone($state.snapshot(openLott))])}
+    onEdit={() => {
+      draftTitle = 'Redigera lott';
+      draft = [structuredClone($state.snapshot(openLott))];
+    }}
     onDelete={() => remove(openLott)}
   />
 {:else}

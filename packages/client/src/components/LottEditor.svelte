@@ -15,10 +15,11 @@
 
   let {
     lotter: initial,
+    title,
     existing,
     onSave,
     onCancel,
-  }: { lotter: Lott[]; existing: string[]; onSave: (l: Lott[]) => void; onCancel: () => void } = $props();
+  }: { lotter: Lott[]; title?: string; existing: string[]; onSave: (l: Lott[]) => void; onCancel: () => void } = $props();
 
   // svelte-ignore state_referenced_locally -- editing a copy of the initial lotter
   let lotter = $state<Lott[]>(structuredClone($state.snapshot(initial)));
@@ -83,7 +84,7 @@
 
 <section class="card">
   <div class="row">
-    <h2 class="grow">Granska {lotter.length} {lotter.length === 1 ? 'lott' : 'lotter'}</h2>
+    <h2 class="grow">{title ?? `Granska ${lotter.length} ${lotter.length === 1 ? 'lott' : 'lotter'}`}</h2>
     <button class="link" onclick={onCancel}>Avbryt</button>
   </div>
   {#if totalErrors === 0 && totalWarnings === 0}

@@ -8,14 +8,12 @@
     lott,
     game,
     onClose,
-    onRename,
     onEdit,
     onDelete,
   }: {
     lott: Lott;
     game: GameState;
     onClose: () => void;
-    onRename: () => void;
     onEdit: () => void;
     onDelete: () => void;
   } = $props();
@@ -43,8 +41,7 @@
   </Carousel>
 
   <div class="row actions">
-    <button onclick={onRename}>Ändra namn</button>
-    <button onclick={onEdit}>Rätta siffror</button>
+    <button onclick={onEdit}>Redigera</button>
     <button class="danger" onclick={onDelete}>Ta bort</button>
   </div>
 </div>
