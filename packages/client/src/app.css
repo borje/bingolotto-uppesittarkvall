@@ -44,6 +44,12 @@
   box-sizing: border-box;
 }
 
+/* Always reserve room for the vertical scrollbar, so the centred layout does not
+   jump sideways when a view switches between short and long (e.g. Brickor ↔ Lista). */
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   margin: 0;

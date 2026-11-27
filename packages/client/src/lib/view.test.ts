@@ -53,3 +53,32 @@ describe('newBingos', () => {
     expect(newBingos(room([1, 16, 31, 46], 2), won)).toEqual([]);
   });
 });
+
+import { buildBrickorView } from './view';
+
+describe('buildBrickorView', () => {
+  function namedRoom(): RoomState {
+    return {
+      code: 'ABC234',
+      game: { currentGame: 2, called: { 1: [], 2: [1, 16], 3: [], 4: [], 5: [] } },
+      lotter: [
+        simpleLott('Z', { label: 'Örjan 1', owner: 'Örjan' }),
+        simpleLott('A2', { label: 'Anna 2', owner: 'Anna' }),
+        simpleLott('X', { label: 'Åsa 1', owner: 'Åsa' }),
+        simpleLott('A1', { label: 'Anna 1', owner: 'Anna' }),
+        simpleLott('S'), // no label: sorted by serial
+      ],
+    };
+  }
+
+  it('shows every lott’s page for the current game, sorted by name with Swedish ordering', () => {
+    const items = buildBrickorView(namedRoom(), { me: 'Anna', mineOnly: false });
+    expect(items.map((i) => i.lott.serial)).toEqual(['A1', 'A2', 'S', 'X', 'Z']);
+    expect(items.every((i) => i.page.game === 2 && i.page.called.has(16))).toBe(true);
+  });
+
+  it('respects the "mina lotter" filter', () => {
+    const items = buildBrickorView(namedRoom(), { me: 'anna', mineOnly: true });
+    expect(items.map((i) => i.lott.serial)).toEqual(['A1', 'A2']);
+  });
+});

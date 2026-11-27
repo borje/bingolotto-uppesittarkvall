@@ -40,3 +40,13 @@ describe('buildLottPages', () => {
     expect(pages[0]!.status).toBe('BINGO ×2');
   });
 });
+
+describe('buildLottPages close rows', () => {
+  it('lists the rows that are one number from bingo, but not rows that already have bingo', () => {
+    // row 0 complete (bingo), row 1 missing 62, row 2 missing 48 + 63
+    const called = [1, 16, 31, 46, 61, 2, 17, 32, 47, 3, 18, 33];
+    const page = buildLottPages(simpleLott('A'), game(1, { 1: called }))[0]!;
+    expect(page.bingoRows).toEqual([0]);
+    expect(page.closeRows).toEqual([1]);
+  });
+});

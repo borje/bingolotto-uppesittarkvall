@@ -5,6 +5,7 @@
     bricka,
     called = new Set<number>(),
     bingoRows = [],
+    closeRows = [],
     errorCells = new Set<string>(),
     editable = false,
     onCell,
@@ -12,6 +13,8 @@
     bricka: Bricka;
     called?: ReadonlySet<number>;
     bingoRows?: readonly number[];
+    /** Rows one number from bingo: the missing cell gets a ring. */
+    closeRows?: readonly number[];
     /** Keys "row-col" of cells with errors. */
     errorCells?: ReadonlySet<string>;
     editable?: boolean;
@@ -36,7 +39,7 @@
   </thead>
   <tbody>
     {#each bricka.rows as cells, r}
-      <tr class:bingo={bingoRows.includes(r)} class:block-start={r > 0 && r % 5 === 0}>
+      <tr class:bingo={bingoRows.includes(r)} class:close={closeRows.includes(r)} class:block-start={r > 0 && r % 5 === 0}>
         <td class="rownum">{r + 1}</td>
         {#each cells as n, c}
           {@const key = `${r}-${COLUMNS[c]}`}
@@ -100,6 +103,14 @@
   tr.bingo td:not(.rownum) {
     background: var(--bingo);
     color: var(--bingo-text);
+  }
+  tr.close td:not(.rownum):not(.hit) {
+    box-shadow: inset 0 0 0 3px var(--hit);
+    background: var(--surface);
+  }
+  tr.close .rownum {
+    color: var(--text);
+    font-weight: 800;
   }
   td.unsure {
     outline: 2px dashed var(--warn);

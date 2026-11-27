@@ -1,4 +1,5 @@
-import { columnOf, evaluateGame, type Column, type GameNumber, type LottStanding, type RoomState, type WatchEntry } from '@bingo/shared';
+import { columnOf, evaluateGame, type Column, type GameNumber, type Lott, type LottStanding, type RoomState, type WatchEntry } from '@bingo/shared';
+import { buildLottPage, type LottPage } from './lottpages';
 
 export interface ViewOptions {
   /** The display name I joined with. */
@@ -20,10 +21,23 @@ export interface GameView {
 const sameName = (a: string | undefined, b: string) =>
   a !== undefined && a.trim().toLocaleLowerCase('sv') === b.trim().toLocaleLowerCase('sv');
 
+const visibleLotter = (room: RoomState, opts: ViewOptions): Lott[] =>
+  opts.mineOnly ? room.lotter.filter((l) => sameName(l.owner, opts.me)) : room.lotter;
+
+const collator = new Intl.Collator('sv');
+
+/** Every shown lott's page for the current game, sorted by name (stable while numbers are called). */
+export function buildBrickorView(room: RoomState, opts: ViewOptions): { lott: Lott; page: LottPage }[] {
+  return visibleLotter(room, opts)
+    .map((lott) => ({ lott, name: lott.label ?? lott.serial }))
+    .sort((a, b) => collator.compare(a.name, b.name))
+    .map(({ lott }) => ({ lott, page: buildLottPage(lott, room.game, room.game.currentGame) }));
+}
+
 export function buildGameView(room: RoomState, opts: ViewOptions): GameView {
   const game = room.game.currentGame;
   const called = room.game.called[game];
-  const lotter = opts.mineOnly ? room.lotter.filter((l) => sameName(l.owner, opts.me)) : room.lotter;
+  const lotter = visibleLotter(room, opts);
   const { standings, watch } = evaluateGame(lotter, game, called);
   return {
     game,

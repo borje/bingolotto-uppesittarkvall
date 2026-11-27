@@ -1,8 +1,10 @@
 <script lang="ts">
   import { GAMES, columnOf, type ClientMessage, type GameNumber, type LottStanding, type RoomState } from '@bingo/shared';
   import { parseNumberInput } from '../lib/input';
-  import { buildGameView } from '../lib/view';
-  import BrickaGrid from './BrickaGrid.svelte';
+  import { buildBrickorView, buildGameView } from '../lib/view';
+  import Carousel from './Carousel.svelte';
+  import LottPage from './LottPage.svelte';
+  import { buildLottPages } from '../lib/lottpages';
 
   let { room, me, send }: { room: RoomState; me: string; send: (m: ClientMessage) => void } = $props();
 
@@ -13,7 +15,14 @@
   let numberField: HTMLInputElement | undefined = $state();
 
   const view = $derived(buildGameView(room, { me, mineOnly }));
-  const calledSet = $derived(new Set(room.game.called[view.game]));
+
+  /** "brickor" (default) = every lott's page for the current game, sorted by name; "lista" = sorted by closest to bingo. */
+  let mode = $state<'lista' | 'brickor'>('brickor');
+  const brickor = $derived(mode === 'brickor' ? buildBrickorView(room, { me, mineOnly }) : []);
+  function setMode(m: 'lista' | 'brickor') {
+    mode = m;
+  }
+
 
   function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -130,16 +139,45 @@
   </section>
 {/if}
 
-<div class="row filter">
-  <h2 class="grow">Lotter {view.bingoCount > 0 ? `· ${view.bingoCount} med bingo` : ''}</h2>
+<h2 class="lotter-title">Lotter {view.bingoCount > 0 ? `· ${view.bingoCount} med bingo` : ''}</h2>
+<div class="toggles">
+  <div class="toggle" role="group" aria-label="Visning">
+    <button class:active={mode === 'brickor'} onclick={() => setMode('brickor')}>Brickor</button>
+    <button class:active={mode === 'lista'} onclick={() => setMode('lista')}>Lista</button>
+  </div>
   <div class="toggle" role="group" aria-label="Filter">
     <button class:active={!mineOnly} onclick={() => (mineOnly = false)}>Alla</button>
     <button class:active={mineOnly} onclick={() => (mineOnly = true)}>Mina</button>
   </div>
 </div>
 
+{#snippet brickaItem(item: (typeof brickor)[number])}
+  <div class="who">
+    <strong>{item.lott.label ?? item.lott.serial}</strong>
+    {#if item.lott.multiplier && item.lott.multiplier > 1}<span class="chip small">X{item.lott.multiplier}</span>{/if}
+    <span class="small muted">{item.lott.owner ?? ''}</span>
+  </div>
+  <LottPage page={item.page} serial={item.lott.serial} />
+{/snippet}
+
+{#if mode === 'brickor'}
+  {#if brickor.length === 0}
+    <p class="muted">
+      {mineOnly ? `Inga lotter med ägare "${me}".` : 'Inga lotter i rummet än – lägg till under fliken Lotter.'}
+    </p>
+  {:else}
+    {#key mineOnly}
+      <Carousel count={brickor.length} prevLabel="Föregående lott" nextLabel="Nästa lott">
+        {#snippet item(i: number)}
+          {@render brickaItem(brickor[i]!)}
+        {/snippet}
+      </Carousel>
+    {/key}
+  {/if}
+{:else}
+
 {#each view.standings as s (s.serial)}
-  {@const bricka = room.lotter.find((l) => l.serial === s.serial)?.brickor.find((b) => b.game === view.game)}
+  {@const lott = room.lotter.find((l) => l.serial === s.serial)}
   <article class="card lott" class:has-bingo={s.bingoRows.length > 0} class:close={s.nextMissing === 1}>
     <button class="lott-head" onclick={() => (open = open === s.serial ? null : s.serial)} aria-expanded={open === s.serial}>
       <div class="grow">
@@ -162,9 +200,9 @@
     {#if s.bingoRows.length > 0}
       <div class="small">Bingo på rad {s.bingoRows.map((r) => r + 1).join(', ')}</div>
     {/if}
-    {#if open === s.serial && bricka}
-      <div class="grid-wrap">
-        <BrickaGrid {bricka} called={calledSet} bingoRows={s.bingoRows} />
+    {#if open === s.serial && lott}
+      <div class="page-wrap">
+        <LottPage page={buildLottPages(lott, room.game)[view.game - 1]!} serial={lott.serial} />
       </div>
     {/if}
   </article>
@@ -173,6 +211,7 @@
     {mineOnly ? `Inga lotter med ägare "${me}".` : 'Inga lotter i rummet än – lägg till under fliken Lotter.'}
   </p>
 {/each}
+{/if}
 
 <style>
   .games {
@@ -222,8 +261,20 @@
     font-weight: 700;
     font-size: 1.1rem;
   }
-  .filter {
-    margin: 16px 0 8px;
+  .lotter-title {
+    margin: 16px 0 6px;
+  }
+  .toggles {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .who {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    margin: 0 4px 6px;
   }
   .called-head {
     display: flex;
@@ -296,8 +347,8 @@
   .missing {
     font-weight: 600;
   }
-  .grid-wrap {
-    overflow-x: auto;
-    padding: 0 8px 12px;
+  .page-wrap {
+    width: min(320px, 100%);
+    margin: 0 auto 14px;
   }
 </style>

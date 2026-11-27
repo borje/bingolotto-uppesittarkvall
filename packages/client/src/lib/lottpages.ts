@@ -15,30 +15,36 @@ export interface LottPage {
   bricka?: Bricka;
   called: ReadonlySet<number>;
   bingoRows: number[];
+  /** Rows (0-based) that are exactly one number from bingo. */
+  closeRows: number[];
   /** Short status: "BINGO", "BINGO ×2", "2 kvar" or "Sidan saknas". */
   status: string;
 }
 
-/** One page per game for a lott, with each game's own called numbers applied. */
+/** The page of a lott for one game, with that game's called numbers applied. */
+export function buildLottPage(lott: Lott, game: GameState, g: GameNumber): LottPage {
+  const called = game.called[g];
+  const standing = evaluateGame([lott], g, called).standings[0]!;
+  const bricka = lott.brickor.find((b) => b.game === g);
+  const bingos = standing.bingoRows.length;
+  const status = !bricka
+    ? 'Sidan saknas'
+    : bingos > 0
+      ? `BINGO${bingos > 1 ? ` ×${bingos}` : ''}`
+      : `${standing.nextMissing} kvar`;
+  return {
+    game: g,
+    title: GAME_TITLES[g],
+    isCurrent: g === game.currentGame,
+    bricka,
+    called: new Set(called),
+    bingoRows: standing.bingoRows,
+    closeRows: standing.rowMissing.flatMap((missing, r) => (missing.length === 1 ? [r] : [])),
+    status,
+  };
+}
+
+/** One page per game for a lott. */
 export function buildLottPages(lott: Lott, game: GameState): LottPage[] {
-  return GAMES.map((g) => {
-    const called = game.called[g];
-    const standing = evaluateGame([lott], g, called).standings[0]!;
-    const bricka = lott.brickor.find((b) => b.game === g);
-    const bingos = standing.bingoRows.length;
-    const status = !bricka
-      ? 'Sidan saknas'
-      : bingos > 0
-        ? `BINGO${bingos > 1 ? ` ×${bingos}` : ''}`
-        : `${standing.nextMissing} kvar`;
-    return {
-      game: g,
-      title: GAME_TITLES[g],
-      isCurrent: g === game.currentGame,
-      bricka,
-      called: new Set(called),
-      bingoRows: standing.bingoRows,
-      status,
-    };
-  });
+  return GAMES.map((g) => buildLottPage(lott, game, g));
 }
