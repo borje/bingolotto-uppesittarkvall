@@ -25,7 +25,7 @@
   let showAll = $state(new Set<number>());
 
   interface LottReview {
-    /** Problems that are not about a single cell (serial, duplicated game pages). */
+    /** Problems that are not about a single cell (serial, owner, duplicated game pages). */
     general: string[];
     brickor: { bricka: Bricka; problems: CellProblem[] }[];
     missingGames: GameNumber[];
@@ -36,6 +36,7 @@
   function reviewLott(lott: Lott): LottReview {
     const general: string[] = [];
     if (!lott.serial.trim()) general.push('Serie-/lottnummer saknas – skriv av det från lotten.');
+    if (!lott.owner?.trim()) general.push('Ägare saknas – skriv in vems lotten är.');
     for (const issue of validateLott(lott))
       if (issue.code === 'duplicate-game') general.push(`Sidan för spel ${issue.game} finns två gånger – ta bort den ena i JSON:en.`);
     const brickor = lott.brickor.map((bricka) => ({ bricka, problems: reviewBricka(bricka).problems }));

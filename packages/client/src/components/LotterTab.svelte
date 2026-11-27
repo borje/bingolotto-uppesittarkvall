@@ -9,8 +9,6 @@
   let { room, me, send }: { room: RoomState; me: string; send: (m: ClientMessage) => void } = $props();
 
   let text = $state('');
-  // svelte-ignore state_referenced_locally -- default owner starts as my name
-  let owner = $state(me);
   let readError = $state('');
   /** Lotter being reviewed/edited before they are saved to the room. */
   let draft = $state<Lott[] | null>(null);
@@ -19,7 +17,7 @@
   const openLott = $derived(room.lotter.find((l) => l.serial === openSerial));
 
   function read() {
-    const result = readLotterText(text, owner);
+    const result = readLotterText(text, me);
     if (!result.ok) {
       readError = result.message;
       return;
@@ -114,8 +112,6 @@
     <p class="small muted">
       Klistra in JSON-svaret från fotoläsningen eller välj en fil. Lotter med samma serie-/lottnummer ersätts.
     </p>
-    <label class="small" for="owner">Ägare för lotter utan ägare</label>
-    <input id="owner" bind:value={owner} />
     <textarea bind:value={text} rows="5" placeholder={'{"schemaVersion":1,"lotter":[…]}'} aria-label="Lotter som JSON"></textarea>
     {#if readError}<p class="error" role="alert">{readError}</p>{/if}
     <div class="row">
@@ -175,9 +171,6 @@
     margin: 8px 0;
     font-family: ui-monospace, monospace;
     font-size: 0.85rem;
-  }
-  #owner {
-    margin-bottom: 4px;
   }
   .file {
     position: relative;
